@@ -1,0 +1,7 @@
+EVENT_BANNER_KIND = "event_banner"
+INVITATION_BANNER_KIND = "invitation_banner"
+
+BACKGROUND_KINDS = (
+    EVENT_BANNER_KIND,
+    INVITATION_BANNER_KIND,
+)
