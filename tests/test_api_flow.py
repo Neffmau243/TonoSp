@@ -139,6 +139,12 @@ def test_auth_public_flow_and_backgrounds(client, auth_headers, monkeypatch) -> 
     assert registration_response.json()["event"]["background_image_url"] == "https://example.com/backgrounds/1-1.png"
     assert registration_response.json()["event"]["invitation_image_url"] == "https://example.com/backgrounds/1-2.png"
 
+    registration_by_dni_response = client.get(
+        "/api/v1/public/events/evento-test/registrations/by-dni/12345678"
+    )
+    assert registration_by_dni_response.status_code == 200
+    assert registration_by_dni_response.json()["guest"]["ticket_code"] == guest_response.json()["ticket_code"]
+
     filtered_guests_response = client.get(
         f"/api/v1/guests?event_id={event_id}",
         headers=auth_headers,
@@ -159,6 +165,15 @@ def test_auth_public_flow_and_backgrounds(client, auth_headers, monkeypatch) -> 
     )
     assert search_by_name_response.status_code == 200
     assert len(search_by_name_response.json()) == 1
+
+    update_guest_response = client.patch(
+        f"/api/v1/guests/{guest_id}",
+        headers=auth_headers,
+        json={"apellido": "Editado", "numero": "999111222"},
+    )
+    assert update_guest_response.status_code == 200
+    assert update_guest_response.json()["apellido"] == "Editado"
+    assert update_guest_response.json()["numero"] == "999111222"
 
     event_guests_response = client.get(
         f"/api/v1/events/{event_id}/guests",

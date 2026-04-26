@@ -8,7 +8,10 @@ import { fetchPublicEvent } from '../services/public'
 const appName = getAppName()
 const route = useRoute()
 const isEventDetailView = computed(
-  () => route.name === 'public-event' || route.name === 'public-registration-success',
+  () =>
+    route.name === 'public-event' ||
+    route.name === 'public-registration-success' ||
+    route.name === 'public-ticket-search',
 )
 const dynamicEventTitle = ref('')
 const headerTitle = computed(() => dynamicEventTitle.value || appName)
@@ -17,7 +20,9 @@ watch(
   () => [route.name, route.params.slug],
   async ([routeName, slug]) => {
     if (
-      (routeName === 'public-event' || routeName === 'public-registration-success') &&
+      (routeName === 'public-event' ||
+        routeName === 'public-registration-success' ||
+        routeName === 'public-ticket-search') &&
       typeof slug === 'string' &&
       slug.length > 0
     ) {

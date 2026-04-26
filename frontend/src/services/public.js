@@ -19,3 +19,8 @@ export async function fetchPublicRegistration(slug, ticketCode) {
   const { data } = await apiClient.get(`/public/events/${slug}/registrations/${ticketCode}`)
   return data
 }
+
+export async function fetchPublicRegistrationByDni(slug, dni) {
+  const { data } = await apiClient.get(`/public/events/${slug}/registrations/by-dni/${dni}`)
+  return data
+}

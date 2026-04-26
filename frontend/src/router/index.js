@@ -11,6 +11,7 @@ import AdminGuestsView from '../views/admin/AdminGuestsView.vue'
 import GuestEventView from '../views/public/GuestEventView.vue'
 import PublicEventResolverView from '../views/public/PublicEventResolverView.vue'
 import GuestRegistrationSuccessView from '../views/public/GuestRegistrationSuccessView.vue'
+import GuestTicketSearchView from '../views/public/GuestTicketSearchView.vue'
 
 const routes = [
   {
@@ -40,6 +41,13 @@ const routes = [
         component: GuestRegistrationSuccessView,
         props: true,
         meta: { title: 'Registro confirmado' },
+      },
+      {
+        path: ':slug/buscar-entrada',
+        name: 'public-ticket-search',
+        component: GuestTicketSearchView,
+        props: true,
+        meta: { title: 'Buscar entrada' },
       },
     ],
   },

@@ -191,6 +191,196 @@ code {
   opacity: 0.46;
 }
 
+.public-event-view--form .public-event-view__image,
+.public-event-view--lookup .public-event-view__image {
+  filter: blur(1px) saturate(1.14) contrast(1.04) brightness(1.03);
+  transform: scale(1.006);
+  opacity: 0.98;
+}
+
+.public-event-view--form .public-event-view__backdrop::after,
+.public-event-view--lookup .public-event-view__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(5, 5, 8, 0.26), rgba(5, 5, 8, 0.03) 48%, rgba(5, 5, 8, 0.32)),
+    linear-gradient(180deg, rgba(5, 5, 8, 0.12), rgba(5, 5, 8, 0.2));
+}
+
+.card-section--glass.public-event-panel {
+  position: relative;
+  width: 100%;
+  gap: clamp(18px, 2.4vw, 26px);
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid rgba(248, 250, 252, 0.24);
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.012) 48%),
+    rgba(8, 8, 12, 0.16);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(2px) saturate(1.16);
+}
+
+.card-section--glass.public-event-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.card-section--glass.public-event-panel .public-event-intro {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+
+.card-section--glass.public-event-panel .public-event-intro .eyebrow {
+  margin: 0;
+  color: rgba(226, 232, 240, 0.82);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+.card-section--glass.public-event-panel .public-event-intro .section-title {
+  color: #f8fafc;
+  font-family: "Antonio", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: clamp(1.45rem, 3vw, 2.25rem);
+  letter-spacing: 0.02em;
+  line-height: 1.04;
+  text-transform: uppercase;
+}
+
+.card-section--glass.public-event-panel .public-event-intro .muted {
+  max-width: 56ch;
+  margin: 0;
+  color: rgba(226, 232, 240, 0.78);
+  font-size: 0.9rem;
+}
+
+.card-section--glass.public-event-panel .public-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+
+.card-section--glass.public-event-panel .public-event-meta span {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid rgba(226, 232, 240, 0.26);
+  border-radius: 999px;
+  color: rgba(248, 250, 252, 0.88);
+  background: rgba(10, 10, 12, 0.18);
+  backdrop-filter: blur(4px);
+}
+
+.card-section--glass.public-event-panel .field {
+  text-align: left;
+}
+
+.card-section--glass.public-event-panel .field label {
+  display: block;
+  text-align: left;
+  color: rgba(248, 250, 252, 0.9);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+}
+
+.card-section--glass.public-event-panel .field input,
+.card-section--glass.public-event-panel .field select,
+.card-section--glass.public-event-panel .field textarea {
+  min-height: 46px;
+  border: 1px solid rgba(226, 232, 240, 0.28);
+  border-radius: 12px;
+  background: rgba(7, 7, 9, 0.22);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 22px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(2px);
+  color-scheme: dark;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card-section--glass.public-event-panel .field input:hover,
+.card-section--glass.public-event-panel .field select:hover,
+.card-section--glass.public-event-panel .field textarea:hover {
+  border-color: rgba(248, 250, 252, 0.42);
+  background: rgba(12, 12, 14, 0.3);
+}
+
+.card-section--glass.public-event-panel .field input:focus-visible,
+.card-section--glass.public-event-panel .field select:focus-visible,
+.card-section--glass.public-event-panel .field textarea:focus-visible {
+  outline: none;
+  border-color: rgba(248, 250, 252, 0.62);
+  box-shadow:
+    0 0 0 3px rgba(248, 250, 252, 0.13),
+    0 14px 28px rgba(0, 0, 0, 0.18);
+}
+
+.card-section--glass.public-event-panel .field .input-error {
+  border-color: rgba(248, 113, 113, 0.78);
+  box-shadow:
+    0 0 0 3px rgba(248, 113, 113, 0.12),
+    0 12px 24px rgba(0, 0, 0, 0.18);
+}
+
+.card-section--glass.public-event-panel .field input::placeholder,
+.card-section--glass.public-event-panel .field textarea::placeholder {
+  color: rgba(203, 213, 225, 0.68);
+}
+
+.card-section--glass.public-event-panel .field-error {
+  margin: 2px 0 0;
+  color: #fecaca;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.card-section--glass.public-event-panel .button-primary,
+.card-section--glass.public-event-panel .button-secondary {
+  min-height: 48px;
+  border-radius: 12px;
+}
+
+.card-section--glass.public-event-panel .button-primary {
+  border: 1px solid rgba(248, 250, 252, 0.16);
+  background:
+    linear-gradient(180deg, rgba(248, 250, 252, 0.14), rgba(248, 250, 252, 0.04)),
+    rgba(8, 8, 10, 0.4);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+}
+
+.card-section--glass.public-event-panel .button-secondary {
+  border-color: rgba(226, 232, 240, 0.32);
+  background: rgba(248, 250, 252, 0.14);
+  color: #f8fafc;
+  backdrop-filter: blur(4px);
+}
+
+.card-section--glass.public-event-panel .button-secondary:hover {
+  background: rgba(248, 250, 252, 0.22);
+}
+
 .public-event-view__content {
   position: relative;
   width: min(1120px, calc(100% - 16px));
@@ -496,7 +686,7 @@ code {
   left: 50%;
   top: var(--confirm-guest-name-top);
   transform: translate(-50%, -50%);
-  width: min(74%, 320px);
+  width: min(68%, 292px);
   min-height: clamp(28px, 4vw, 42px);
   padding: clamp(6px, 1.1vw, 10px) 14px;
   display: flex;
@@ -509,10 +699,10 @@ code {
   color: #f8fafc;
   text-align: center;
   text-wrap: balance;
-  background: rgba(9, 11, 16, 0.92);
-  border: 1px solid rgba(248, 250, 252, 0.08);
-  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.34);
-  backdrop-filter: blur(4px);
+  background: rgba(9, 11, 16, 0.78);
+  border: none;
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.28);
+  backdrop-filter: blur(3px);
 }
 
 .public-event-stack--confirm {
@@ -681,6 +871,29 @@ code {
     grid-template-columns: 1fr;
   }
 
+  .card-section--glass.public-event-panel {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .card-section--glass.public-event-panel .public-event-intro .section-title {
+    font-size: 1.22rem;
+  }
+
+  .card-section--glass.public-event-panel .public-event-meta span {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+  }
+
+  .card-section--glass.public-event-panel .field input,
+  .card-section--glass.public-event-panel .field select,
+  .card-section--glass.public-event-panel .field textarea,
+  .card-section--glass.public-event-panel .button-primary,
+  .card-section--glass.public-event-panel .button-secondary {
+    min-height: 42px;
+  }
+
   .card-section--confirm {
     width: 100%;
     margin: 0 auto;
@@ -720,7 +933,7 @@ code {
   }
 
   .card-section--confirm .confirm-guest-name {
-    width: min(78%, 276px);
+    width: min(70%, 250px);
     min-height: 30px;
     padding-inline: 12px;
   }
@@ -762,3 +975,4 @@ code {
   }
 
 }
+

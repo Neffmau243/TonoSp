@@ -49,6 +49,16 @@ async def register_public_guest(
     return await service.register_guest(slug, payload)
 
 
+@router.get("/events/{slug}/registrations/by-dni/{dni}", response_model=PublicRegistrationRead)
+async def get_public_registration_by_dni(
+    slug: str,
+    dni: str,
+    db: AsyncSession = Depends(get_db),
+) -> PublicRegistrationRead:
+    service = PublicService(db)
+    return await service.get_public_registration_by_dni(slug, dni)
+
+
 @router.get("/events/{slug}/registrations/{ticket_code}", response_model=PublicRegistrationRead)
 async def get_public_registration(
     slug: str,

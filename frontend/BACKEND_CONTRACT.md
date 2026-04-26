@@ -204,6 +204,12 @@ Respuesta:
 }
 ```
 
+### Buscar registro público por DNI
+
+`GET /public/events/{slug}/registrations/by-dni/{dni}`
+
+Devuelve la misma estructura de la confirmación pública para que el frontend pueda recuperar la entrada y redirigir a `/evento/:slug/registro/:ticketCode`.
+
 ## Rutas administrativas protegidas
 
 Todas estas rutas requieren:
@@ -285,6 +291,7 @@ Content-Type: application/json
 
 - `/` resuelve automáticamente el primer evento público disponible
 - `/evento/:slug` consume el flujo público del invitado
+- `/evento/:slug/buscar-entrada` permite recuperar la entrada con DNI
 - `/evento/:slug/registro/:ticketCode` consume la pantalla pública de confirmación
 - `/login` usa el login del admin
 - `/admin`, `/admin/events` y `/admin/guests` requieren JWT válido

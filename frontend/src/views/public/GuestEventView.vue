@@ -1,9 +1,9 @@
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { reactive, ref, watch } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 
+import { usePublicEventDisplay } from '../../composables/usePublicEventDisplay'
 import { fetchPublicEvent, registerPublicGuest } from '../../services/public'
-import { formatDateTime } from '../../utils/formatters'
 
 const props = defineProps({
   slug: {
@@ -19,26 +19,7 @@ const isSubmitting = ref(false)
 const eventError = ref('')
 const submitError = ref('')
 const hasSubmitted = ref(false)
-const eventDescription = computed(() => {
-  const description = event.value?.description?.trim() || ''
-  const slug = event.value?.slug?.trim() || ''
-
-  if (!description || description.toLowerCase() === slug.toLowerCase()) {
-    return ''
-  }
-
-  return description
-})
-const eventMetaItems = computed(() => {
-  if (!event.value) {
-    return []
-  }
-
-  return [
-    event.value.fecha_evento ? formatDateTime(event.value.fecha_evento) : '',
-    event.value.ubicacion || '',
-  ].filter(Boolean)
-})
+const { eventBackdropUrl, eventDescription, eventMetaItems } = usePublicEventDisplay(event)
 
 const form = reactive({
   nombre: '',
@@ -289,20 +270,28 @@ watch(
   </section>
 
   <section v-else-if="event" class="public-event-view public-event-view--form">
-    <div v-if="event.background_image_url" class="public-event-view__backdrop" aria-hidden="true">
-      <img class="public-event-view__image" :src="event.background_image_url" alt="" />
+    <div v-if="eventBackdropUrl" class="public-event-view__backdrop" aria-hidden="true">
+      <img class="public-event-view__image" :src="eventBackdropUrl" alt="" />
     </div>
 
     <div class="public-event-view__content">
       <div class="public-event-stack">
-        <article class="surface card-section card-section--glass card-section--event-form">
-          <div class="guest-registration-intro">
+        <article class="surface card-section card-section--glass public-event-panel card-section--event-form">
+          <div class="public-event-intro">
             <p class="eyebrow">Registro de invitado</p>
             <h1 class="section-title">{{ event.name }}</h1>
             <p v-if="eventDescription" class="muted">{{ eventDescription }}</p>
-            <p v-if="eventMetaItems.length > 0" class="event-meta">
+            <p v-if="eventMetaItems.length > 0" class="public-event-meta">
               <span v-for="item in eventMetaItems" :key="item">{{ item }}</span>
             </p>
+            <div class="event-access-actions">
+              <RouterLink
+                class="button-secondary ticket-lookup-link"
+                :to="{ name: 'public-ticket-search', params: { slug: props.slug } }"
+              >
+                Buscar entrada
+              </RouterLink>
+            </div>
           </div>
 
           <form class="form-grid guest-registration-form" novalidate @submit.prevent="handleSubmit">
@@ -369,7 +358,7 @@ watch(
             </div>
 
             <div class="field">
-              <label for="numero">Número</label>
+              <label for="numero">Número de celular</label>
               <input
                 id="numero"
                 v-model="form.numero"
@@ -455,154 +444,21 @@ watch(
   width: min(720px, 100%);
 }
 
-.card-section--event-form {
-  position: relative;
-  width: 100%;
-  gap: clamp(18px, 2.4vw, 26px);
-  overflow: hidden;
-  isolation: isolate;
-  padding: clamp(18px, 3vw, 30px);
-  border: 1px solid rgba(248, 250, 252, 0.16);
-  border-radius: 22px;
-  background: rgba(9, 9, 12, 0.42);
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(16px) saturate(0.9);
-}
-
-.card-section--event-form::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.card-section--event-form::after {
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
-
-.guest-registration-intro {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  text-align: left;
-}
-
-.guest-registration-intro .eyebrow {
-  margin: 0;
-  color: rgba(226, 232, 240, 0.82);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-}
-
-.guest-registration-intro .section-title {
-  color: #f8fafc;
-  font-family: "Antonio", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  font-size: clamp(1.45rem, 3vw, 2.25rem);
-  letter-spacing: 0.02em;
-  line-height: 1.04;
-  text-transform: uppercase;
-}
-
-.guest-registration-intro .muted {
-  max-width: 56ch;
-  margin: 0;
-  color: rgba(226, 232, 240, 0.78);
-  font-size: 0.9rem;
-}
-
-.event-meta {
+.event-access-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 4px 0 0;
+  gap: 10px;
+  margin-top: 6px;
 }
 
-.event-meta span {
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 12px;
-  border: 1px solid rgba(226, 232, 240, 0.16);
-  border-radius: 999px;
-  color: rgba(248, 250, 252, 0.88);
-  background: rgba(10, 10, 12, 0.36);
+.ticket-lookup-link {
+  min-height: 40px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .guest-registration-form {
   width: 100%;
   gap: 14px 16px;
-}
-
-.card-section--event-form .field {
-  text-align: left;
-}
-
-.card-section--event-form .field label {
-  display: block;
-  text-align: left;
-  color: rgba(248, 250, 252, 0.9);
-  font-size: 0.76rem;
-  letter-spacing: 0.04em;
-}
-
-.card-section--event-form .field input,
-.card-section--event-form .field select,
-.card-section--event-form .field textarea {
-  min-height: 46px;
-  border: 1px solid rgba(226, 232, 240, 0.2);
-  border-radius: 12px;
-  background: rgba(7, 7, 9, 0.5);
-  color: #f8fafc;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 10px 22px rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(8px);
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.card-section--event-form .field input:hover,
-.card-section--event-form .field select:hover,
-.card-section--event-form .field textarea:hover {
-  border-color: rgba(248, 250, 252, 0.3);
-  background: rgba(12, 12, 14, 0.68);
-}
-
-.card-section--event-form .field input:focus-visible,
-.card-section--event-form .field select:focus-visible,
-.card-section--event-form .field textarea:focus-visible {
-  outline: none;
-  border-color: rgba(248, 250, 252, 0.62);
-  box-shadow:
-    0 0 0 3px rgba(248, 250, 252, 0.13),
-    0 14px 28px rgba(0, 0, 0, 0.18);
-}
-
-.card-section--event-form .field .input-error {
-  border-color: rgba(248, 113, 113, 0.78);
-  box-shadow:
-    0 0 0 3px rgba(248, 113, 113, 0.12),
-    0 12px 24px rgba(0, 0, 0, 0.18);
-}
-
-.card-section--event-form .field input::placeholder,
-.card-section--event-form .field textarea::placeholder {
-  color: rgba(203, 213, 225, 0.68);
-}
-
-.field-error {
-  margin: 2px 0 0;
-  color: #fecaca;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.25;
 }
 
 .card-section--event-form .field--full {
@@ -611,41 +467,11 @@ watch(
 
 .card-section--event-form .button-primary {
   width: 100%;
-  min-height: 48px;
-  border: 1px solid rgba(248, 250, 252, 0.16);
-  border-radius: 12px;
-  background:
-    linear-gradient(180deg, rgba(248, 250, 252, 0.12), rgba(248, 250, 252, 0.02)),
-    rgba(8, 8, 10, 0.86);
-  color: #ffffff;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.26);
 }
 
 @media (max-width: 720px) {
-  .card-section--event-form {
-    padding: 16px;
-    border-radius: 18px;
-  }
-
   .guest-registration-form {
     gap: 12px;
-  }
-
-  .guest-registration-intro .section-title {
-    font-size: 1.22rem;
-  }
-
-  .event-meta span {
-    min-height: 28px;
-    padding: 0 10px;
-    font-size: 0.75rem;
-  }
-
-  .card-section--event-form .field input,
-  .card-section--event-form .field select,
-  .card-section--event-form .field textarea,
-  .card-section--event-form .button-primary {
-    min-height: 42px;
   }
 }
 </style>

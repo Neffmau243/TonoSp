@@ -44,18 +44,10 @@ class PublicService:
                 kind=INVITATION_BANNER_KIND,
             )
             items.append(
-                PublicEventRead(
-                    id=event.id,
-                    name=event.name,
-                    slug=event.slug,
-                    tipo_evento=event.tipo_evento,
-                    description=event.description,
-                    fecha_evento=event.fecha_evento,
-                    ubicacion=event.ubicacion,
-                    background_image_url=event_background.image_url if event_background else None,
-                    invitation_image_url=(
-                        invitation_background.image_url if invitation_background else None
-                    ),
+                self._build_public_event_read(
+                    event,
+                    event_background,
+                    invitation_background,
                 )
             )
 
@@ -81,19 +73,57 @@ class PublicService:
         if guest is None or guest.event_id != event.id:
             raise NotFoundError("Registro publico no encontrado.")
 
+        return self._build_public_registration_read(
+            event,
+            event_background,
+            invitation_background,
+            guest,
+        )
+
+    async def get_public_registration_by_dni(self, slug: str, dni: str) -> PublicRegistrationRead:
+        event, event_background, invitation_background = await self.get_public_event(slug)
+        guest = await self.guest_repository.get_by_event_and_dni(event.id, dni)
+
+        if guest is None:
+            raise NotFoundError("Registro publico no encontrado para el DNI ingresado.")
+
+        return self._build_public_registration_read(
+            event,
+            event_background,
+            invitation_background,
+            guest,
+        )
+
+    def _build_public_event_read(
+        self,
+        event,
+        event_background,
+        invitation_background,
+    ) -> PublicEventRead:
+        return PublicEventRead(
+            id=event.id,
+            name=event.name,
+            slug=event.slug,
+            tipo_evento=event.tipo_evento,
+            description=event.description,
+            fecha_evento=event.fecha_evento,
+            ubicacion=event.ubicacion,
+            background_image_url=event_background.image_url if event_background else None,
+            invitation_image_url=invitation_background.image_url if invitation_background else None,
+        )
+
+    def _build_public_registration_read(
+        self,
+        event,
+        event_background,
+        invitation_background,
+        guest,
+    ) -> PublicRegistrationRead:
         return PublicRegistrationRead(
-            event=PublicEventRead(
-                id=event.id,
-                name=event.name,
-                slug=event.slug,
-                tipo_evento=event.tipo_evento,
-                description=event.description,
-                fecha_evento=event.fecha_evento,
-                ubicacion=event.ubicacion,
-                background_image_url=event_background.image_url if event_background else None,
-                invitation_image_url=(
-                    invitation_background.image_url if invitation_background else None
-                ),
+            event=self._build_public_event_read(
+                event,
+                event_background,
+                invitation_background,
             ),
             guest=guest,
         )
